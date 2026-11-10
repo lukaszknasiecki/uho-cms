@@ -11,6 +11,21 @@ if (typeof window.CustomDataTool_Types === 'undefined') {
   window.CustomDataTool_Types = [];
 }
 
+if (typeof window.Disable_Types === 'undefined') {
+  window.Disable_Types = [];
+}
+
+// matches a tool by its key ('textExpand') or toolbox title ('Text Expand'), case- and space-insensitive
+const normalizeToolName = (name) => String(name).toLowerCase().replace(/[^a-z0-9]/g, '');
+
+const filterDisabledTools = (tools) => {
+  const disabled = new Set(window.Disable_Types.map(normalizeToolName));
+  return Object.fromEntries(Object.entries(tools).filter(([key, tool]) => {
+    const title = tool.toolbox?.title || tool.class?.toolbox?.title || '';
+    return !disabled.has(normalizeToolName(key)) && !disabled.has(normalizeToolName(title));
+  }));
+};
+
 class RawToolFixed extends RawTool {
   render() {
     const wrapper = super.render();
@@ -248,7 +263,7 @@ document.querySelectorAll('.editorjs-editor-wrapper').forEach(wrapper => {
     holder: editorEl,
     data: initialData || undefined,
 
-    tools: {
+    tools: filterDisabledTools({
       textExpand: {
         class: TextExpandTool,
         inlineToolbar: true,
@@ -328,7 +343,7 @@ document.querySelectorAll('.editorjs-editor-wrapper').forEach(wrapper => {
         },
       },*/
 
-    },
+    }),
     placeholder: 'Start writing…',
     onChange: async () => {
       if (Date.now() - editorStartTime < 3000) return;
