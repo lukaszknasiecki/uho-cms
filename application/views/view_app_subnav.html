@@ -1,10 +1,27 @@
 {% if subnav %}
-        <div id="nav_left" class="col-md-2"
-            style="z-index:9999;background-color:white;position:fixed; left:0px;height:100%; top:68px; padding-top:20px; width:calc(16.6667% - 80px); flex:0 0 calc(16.6667% - 80px); max-width:calc(16.6667% - 80px)">
-            <div class="nav flex-column nav-pills" role="tablist" aria-orientation="vertical">
-                {% for item in subnav.nav %}
-                <a class="nav-link {% if item.active %}active{% endif %}" {% if not item.active %}style="color:black"{% endif %} href="{{item.url}}">{{ item.label }}</a>
+<div id="nav_left" class="col-md-2"
+    style="z-index:9999;background-color:white;position:fixed; left:0px;height:100%; top:68px; padding-top:20px; width:calc(16.6667% - 80px); flex:0 0 calc(16.6667% - 80px); max-width:calc(16.6667% - 80px)">
+    <div class="nav flex-column nav-pills" role="tablist" aria-orientation="vertical">
+        {% for item in subnav.nav %}
+        {% if item.submenu %}
+        <li class="nav-item dropdown" >
+            <a class="nav-link dropdown-toggle {% if item.active %}active{% endif %}" href="#" style="color:{% if item.active %}white{% else %}black{% endif %}" data-toggle="dropdown">{{ item.label }}</a>
+            <!-- submenu block -->
+            {% for subitem in item.submenu %}
+            <ul class="dropdown-menu">
+                {% for subitem in item.submenu %}
+                <li>
+                    <a class="dropdown-item" style="font-size:14px" href="{{ subitem.url }}">{{ subitem.label }}</a>
+                </li>
                 {% endfor %}
-            </div>
-        </div>
+            </ul>
+            {% endfor %}
+        </li>
+        {% else %}
+        <a class="nav-link {% if item.active %}active{% endif %}" {% if not item.active %}style="color:black" {% endif
+            %} href="{{item.url}}">{{ item.label }}</a>
+        {% endif %}
+        {% endfor %}
+    </div>
+</div>
 {% endif %}

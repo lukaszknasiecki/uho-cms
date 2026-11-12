@@ -780,12 +780,11 @@ class model_app extends _uho_model
 
             foreach ($schema['fields'] as $k => $v) {
                 if ($v['field'] && strpos($v['field'], ':lang'))
-                    foreach ($schema['cms']['langs'] as $k2 => $v2)
-                    {
-                        $org_v=$v;
+                    foreach ($schema['cms']['langs'] as $k2 => $v2) {
+                        $org_v = $v;
                         $v['field'] = explode(':lang', $schema['fields'][$k]['field'])[0] . $v2['lang_add'];
                         $v['settings']['lang'] = $v2['lang'];
-                        foreach ($v['settings'] as $kk=>$vv)
+                        foreach ($v['settings'] as $kk => $vv)
                             if (is_string($vv))
                                 $v['settings'][$kk] = str_replace(':lang', strtoupper($v2['lang']), $vv);
                         $v['cms_field'] = 'e_' . $v['field'];
@@ -799,7 +798,7 @@ class model_app extends _uho_model
                         }
                         if ($k2 > 0 && isset($v['header'])) unset($v['header']);
                         $f[] = $v;
-                        $v=$org_v;
+                        $v = $org_v;
                     }
                 else {
                     $v['cms_field'] = 'e_' . $v['field'];
@@ -2425,7 +2424,7 @@ class model_app extends _uho_model
     {
 
         $schema = $this->getSchema($model, true, $params);
-        
+
         $schema = $this->getSchemaDepreceated($schema);
 
         // on_create defaults
@@ -3468,7 +3467,9 @@ class model_app extends _uho_model
 
 
         foreach ($json as $group => $items) {
+
             $now = $this->getSubNav($group);
+
             if ($now) {
 
                 $exists = false;
@@ -3476,7 +3477,23 @@ class model_app extends _uho_model
                 // distribute children
                 $output = [];
 
-                foreach ($items as $item) {
+                // distribute subitems
+                $all_items = [];
+                foreach ($items as $item)
+                    if (isset($item['submenu'])) {
+                        $item['show'] = true;
+                        $all_items[] = $item;
+                        foreach ($item['submenu'] as $subitem) {
+                            $subitem['show'] = false;
+                            $all_items[] = $subitem;
+                        }
+                    } else {
+                        $item['show'] = true;
+                        $all_items[] = $item;
+                    }
+
+
+                foreach ($all_items as $item) {
                     $output[] = $item;
                     $parent = count($output) - 1;
 
@@ -3516,16 +3533,25 @@ class model_app extends _uho_model
 
                 $items = $output;
 
-                foreach ($items as $kk => $item) {
 
-                    $page = str_replace('{id}', $now, $item['page']);
+                foreach ($items as $kk => $item)
+                    if (!empty($item['submenu']))
+                    {
+                        foreach ($item['submenu'] as $subitem)
+                        {
+                            $page = str_replace('{id}', $now, $subitem['page']);
+                            if (fnmatch($page, $url)) $items[$kk]['active'] = 1;
+                        }
+                    } else {
 
-                    if (fnmatch($page, $url)) {
-                        $exists = true;
-                        if ($item['parent']) $kk = $item['parent'];
-                        break;
+                        $page = str_replace('{id}', $now, $item['page']);
+
+                        if (fnmatch($page, $url)) {
+                            $exists = true;
+                            if ($item['parent']) $kk = $item['parent'];
+                            break;
+                        }
                     }
-                }
             }
 
             if ($exists) {
@@ -3535,13 +3561,23 @@ class model_app extends _uho_model
             }
         }
 
-
         if (!$exists) return null;
 
         foreach ($group as $k => $g)
-            if (!empty($g['label'])) {
-                $group[$k]['url'] = str_replace('{id}', $now, $g['page']);
-            } else unset($group[$k]);
+            if (empty($g['show'])) unset($group[$k]);
+            else {
+                if (isset($g['submenu'])) {
+                    foreach ($g['submenu'] as $kk => $gg) {
+                        if (!empty($gg['label'])) {
+                            $group[$k]['submenu'][$kk]['url'] = str_replace('{id}', $now, $gg['page']);
+                        } else unset($group[$k]['submenu'][$kk]);
+                    }
+                } else {
+                    if (!empty($g['label'])) {
+                        $group[$k]['url'] = str_replace('{id}', $now, $g['page']);
+                    } else unset($group[$k]);
+                }
+            }
         return ['nav' => array_values($group)];
     }
 
@@ -3714,6 +3750,6 @@ class model_app extends _uho_model
                 break;
         }
 
-        return ['result'=>true,'response'=>$response];
+        return ['result' => true, 'response' => $response];
     }
 }

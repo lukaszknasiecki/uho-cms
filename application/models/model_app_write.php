@@ -143,7 +143,7 @@ class model_app_write extends model_app
 			$existing = $this->apporm->get($model, ['id' => $id], true, null, null, ['additionalParams' => $modelParams]);
 			$data = array_merge($existing, $data);
 		}
-
+//$update_fields_even_empty=true;
 
 
 		// Perform update
