@@ -23,14 +23,8 @@ RewriteCond %{REQUEST_FILENAME} -d
 RewriteRule ^.*$ - [NC,L]
 RewriteRule ^(.*)$ index.php?url=$1 [NC,L]
 
-RedirectMatch 404 /.git
-RedirectMatch 404 /vendor/
-RedirectMatch 404 /application
-RedirectMatch 404 /application_config
-RedirectMatch 404 /configs
-RedirectMatch 404 /docs
-RedirectMatch 404 /reports
-RedirectMatch 404 /widgets
+# match whole path segments only, so CMS URLs such as /page/application_projects are not blocked
+RedirectMatch 404 /(\.git|\.gitignore|vendor|application|application_config|configs|docs|reports|widgets)(/|$)
 RedirectMatch 404 /composer.lock
 RedirectMatch 404 /composer.json
 RedirectMatch 404 /README.md
